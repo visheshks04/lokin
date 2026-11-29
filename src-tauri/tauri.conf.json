@@ -12,9 +12,18 @@
   "app": {
     "windows": [
       {
-        "title": "lokin",
-        "width": 800,
-        "height": 600
+        "label": "main",
+        "title": "Lokin",
+        "width": 380,
+        "height": 480,
+        "visible": false,
+        "decorations": false,
+        "transparent": true,
+        "resizable": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "shadow": true,
+        "focus": false
       }
     ],
     "security": {

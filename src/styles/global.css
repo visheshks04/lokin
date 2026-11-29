@@ -7,7 +7,7 @@
 
   font-synthesis: none;
 
-  background: var(--color-background);
+  background: transparent;
   color: var(--color-text);
 }
 
@@ -20,6 +20,12 @@
 body {
   margin: 0;
   min-height: 100vh;
+  background: transparent;
+}
+
+#root {
+  min-height: 100vh;
+  background: transparent;
 }
 
 button,

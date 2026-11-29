@@ -1,0 +1,173 @@
+.planner {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+
+  gap: 18px;
+  padding: 20px 18px;
+
+  width: 100%;
+  min-height: 100vh;
+
+  background: var(--color-background);
+  color: var(--color-text);
+
+  border-radius: var(--radius-popover);
+  overflow: hidden;
+}
+
+/* Header */
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+
+  min-width: 0;
+}
+
+.metadata.metadata {
+  font-size: 11px;
+  line-height: normal;
+  white-space: nowrap;
+}
+
+/* Introduction */
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.heading.heading {
+  font-size: 19px;
+  line-height: normal;
+}
+
+/* Plan section */
+
+.plan {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.planHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+}
+
+.sectionLabel.sectionLabel {
+  font-size: var(--font-size-xs);
+  line-height: normal;
+}
+
+/* Task hierarchy */
+
+.taskList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  margin: 0;
+  padding: 0;
+
+  list-style: none;
+}
+
+.taskGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  min-width: 0;
+}
+
+.taskRow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+
+  padding-block: 8px;
+
+  min-width: 0;
+}
+
+.dragHandle {
+  display: block;
+  flex-shrink: 0;
+}
+
+.taskName {
+  flex: 1;
+  min-width: 0;
+}
+
+.taskRow .taskName {
+  line-height: normal;
+}
+
+.duration.duration {
+  flex-shrink: 0;
+
+  font-size: 11px;
+  line-height: normal;
+
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Plan actions */
+
+.addAction.addAction,
+.subtaskAction.subtaskAction {
+  min-height: 0;
+  padding: 0;
+
+  border: none;
+
+  font-size: 11px;
+  font-weight: var(--font-weight-regular);
+  line-height: normal;
+}
+
+.addAction.addAction {
+  color: var(--color-accent);
+}
+
+.subtaskAction.subtaskAction {
+  align-self: flex-start;
+  margin-left: 46px;
+
+  color: var(--color-text-muted);
+}
+
+/* Start button */
+
+.startButton.startButton {
+  justify-content: flex-start;
+
+  min-height: 0;
+  width: 100%;
+
+  padding: 11px 16px;
+
+  border: none;
+  border-radius: 9px;
+
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: normal;
+}
+
+/* Static fixture preview only */
+
+.addAction.addAction:disabled,
+.subtaskAction.subtaskAction:disabled,
+.startButton.startButton:disabled {
+  opacity: 1;
+  cursor: default;
+}
