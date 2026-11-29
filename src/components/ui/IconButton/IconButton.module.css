@@ -1,0 +1,34 @@
+.iconButton.iconButton {
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.iconButton.sm {
+  width: 28px;
+  height: 28px;
+}
+
+.iconButton.md {
+  width: 36px;
+  height: 36px;
+}
+
+.iconButton.lg {
+  width: 44px;
+  height: 44px;
+}
+
+.sm > svg {
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
+}
+
+.md > svg {
+  width: var(--icon-size-md);
+  height: var(--icon-size-md);
+}
+
+.lg > svg {
+  width: var(--icon-size-lg);
+  height: var(--icon-size-lg);
+}

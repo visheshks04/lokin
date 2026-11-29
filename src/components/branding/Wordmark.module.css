@@ -1,0 +1,19 @@
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+
+  font-size: var(--font-size-wordmark);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing);
+  line-height: 1;
+}
+
+.logo {
+  color: var(--color-accent);
+
+  width: var(--icon-size-md);
+  height: var(--icon-size-md);
+
+  flex-shrink: 0;
+}

@@ -1,0 +1,107 @@
+.wrapper {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+
+  min-width: 0;
+
+  background: var(--color-surface);
+  color: var(--color-text);
+
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+
+  line-height: var(--line-height-tight);
+
+  transition:
+    border-color var(--transition-fast),
+    background-color var(--transition-fast);
+}
+
+.input {
+  flex: 1;
+
+  width: 100%;
+  min-width: 0;
+
+  padding: 0;
+
+  border: none;
+  outline: none;
+
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.input::placeholder {
+  color: var(--color-text-subtle);
+}
+
+/* Sizes */
+
+.sm {
+  min-height: 28px;
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-size-sm);
+}
+
+.md {
+  min-height: 36px;
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--font-size-base);
+}
+
+.lg {
+  min-height: 44px;
+  padding: var(--space-4) var(--space-5);
+  font-size: var(--font-size-base);
+}
+
+/* Adornments */
+
+.adornment {
+  display: inline-flex;
+  align-items: center;
+
+  flex-shrink: 0;
+
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+/* States */
+
+.wrapper:focus-within {
+  border-color: var(--color-accent);
+  outline: 1px solid var(--color-accent);
+}
+
+.error,
+.error:focus-within {
+  border-color: var(--color-warning);
+}
+
+.error:focus-within {
+  outline-color: var(--color-warning);
+}
+
+.disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.disabled .input {
+  cursor: not-allowed;
+}
+
+.readOnly {
+  background: var(--color-surface-raised);
+  color: var(--color-text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wrapper {
+    transition: none;
+  }
+}
