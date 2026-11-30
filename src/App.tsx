@@ -18,8 +18,18 @@ function getLocalDate(): string {
 function App() {
   useAppearance();
 
-  const { tasks, busy, error, create, update, remove, retry, clearError } =
-    useTasks();
+  const {
+    tasks,
+    busy,
+    error,
+    create,
+    createSubtask,
+    update,
+    remove,
+    move,
+    retry,
+    clearError,
+  } = useTasks();
 
   return (
     <DailyPlanner
@@ -28,8 +38,10 @@ function App() {
       busy={busy}
       error={error}
       onCreate={create}
+      onCreateSubtask={createSubtask}
       onUpdate={update}
       onDelete={remove}
+      onMove={move}
       onRetry={retry}
       onClearError={clearError}
     />

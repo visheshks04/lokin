@@ -1,30 +1,39 @@
 import { invoke } from "@tauri-apps/api/core";
 
-import type { LeafTask, StoredTask, TaskDraft } from "./types";
-
-function toLeafTasks(tasks: StoredTask[]): LeafTask[] {
-  return tasks.map((task) => ({
-    ...task,
-    kind: "leaf",
-  }));
-}
+import type { MoveDestination, Task, TaskDraft } from "./types";
 
 export const plannerApi = {
-  async list(): Promise<LeafTask[]> {
-    return toLeafTasks(await invoke<StoredTask[]>("list_tasks"));
+  list(): Promise<Task[]> {
+    return invoke<Task[]>("list_tasks");
   },
 
-  async create(draft: TaskDraft): Promise<LeafTask[]> {
-    return toLeafTasks(await invoke<StoredTask[]>("create_task", { draft }));
+  create(draft: TaskDraft): Promise<Task[]> {
+    return invoke<Task[]>("create_task", { draft });
   },
 
-  async update(id: string, draft: TaskDraft): Promise<LeafTask[]> {
-    return toLeafTasks(
-      await invoke<StoredTask[]>("update_task", { id, draft }),
-    );
+  createSubtask(parentId: string, draft: TaskDraft): Promise<Task[]> {
+    return invoke<Task[]>("create_subtask", {
+      parentId,
+      draft,
+    });
   },
 
-  async remove(id: string): Promise<LeafTask[]> {
-    return toLeafTasks(await invoke<StoredTask[]>("delete_task", { id }));
+  update(id: string, draft: TaskDraft): Promise<Task[]> {
+    return invoke<Task[]>("update_task", { id, draft });
+  },
+
+  remove(id: string): Promise<Task[]> {
+    return invoke<Task[]>("delete_task", { id });
+  },
+
+  move(id: string, destination: MoveDestination): Promise<Task[]> {
+    return invoke<Task[]>("move_task", {
+      id,
+      destination,
+    });
+  },
+
+  totalDuration(): Promise<number> {
+    return invoke<number>("get_total_duration");
   },
 };

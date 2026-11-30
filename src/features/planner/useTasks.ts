@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 
 import { plannerApi } from "./api";
-import type { LeafTask, TaskDraft } from "./types";
+
+import type { MoveDestination, Task, TaskDraft } from "./types";
 
 function getErrorMessage(error: unknown): string {
   if (typeof error === "string") {
@@ -16,7 +17,7 @@ function getErrorMessage(error: unknown): string {
 }
 
 export function useTasks() {
-  const [tasks, setTasks] = useState<LeafTask[] | null>(null);
+  const [tasks, setTasks] = useState<Task[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loadAttempt, setLoadAttempt] = useState(0);
@@ -44,9 +45,7 @@ export function useTasks() {
     };
   }, [loadAttempt]);
 
-  async function mutate(
-    operation: () => Promise<LeafTask[]>,
-  ): Promise<boolean> {
+  async function mutate(operation: () => Promise<Task[]>): Promise<boolean> {
     if (mutationPending.current || tasks === null) {
       return false;
     }
@@ -58,13 +57,10 @@ export function useTasks() {
 
     try {
       const snapshot = await operation();
-
       setTasks(snapshot);
-
       return true;
     } catch (cause: unknown) {
       setError(getErrorMessage(cause));
-
       return false;
     } finally {
       mutationPending.current = false;
@@ -76,12 +72,20 @@ export function useTasks() {
     return mutate(() => plannerApi.create(draft));
   }
 
+  function createSubtask(parentId: string, draft: TaskDraft) {
+    return mutate(() => plannerApi.createSubtask(parentId, draft));
+  }
+
   function update(id: string, draft: TaskDraft) {
     return mutate(() => plannerApi.update(id, draft));
   }
 
   function remove(id: string) {
     return mutate(() => plannerApi.remove(id));
+  }
+
+  function move(id: string, destination: MoveDestination) {
+    return mutate(() => plannerApi.move(id, destination));
   }
 
   function retry() {
@@ -103,8 +107,10 @@ export function useTasks() {
     busy,
     error,
     create,
+    createSubtask,
     update,
     remove,
+    move,
     retry,
     clearError,
   };

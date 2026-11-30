@@ -1,31 +1,44 @@
 import { useState } from "react";
+import { motion } from "motion/react";
 
 import { Wordmark } from "../../components/branding/Wordmark";
 
 import { Button, Text, Divider } from "../../components/ui";
 
-import type { LeafTask, TaskDraft } from "./types";
+import type { MoveDestination, ParentTask, Task, TaskDraft } from "./types";
 
 import { formatDuration, getPlanDuration } from "./duration";
 
-import { TaskRow } from "./TaskRow";
+import { SortableTaskList } from "./SortableTaskList";
 import { TaskEditor } from "./TaskEditor";
 
 import styles from "./DailyPlanner.module.css";
 
 interface DailyPlannerProps {
   date: string;
-  tasks: LeafTask[] | null;
+  tasks: Task[] | null;
   busy: boolean;
   error: string | null;
+
   onCreate: (draft: TaskDraft) => Promise<boolean>;
+
+  onCreateSubtask: (parentId: string, draft: TaskDraft) => Promise<boolean>;
+
   onUpdate: (id: string, draft: TaskDraft) => Promise<boolean>;
+
   onDelete: (id: string) => Promise<boolean>;
+
+  onMove: (id: string, destination: MoveDestination) => Promise<boolean>;
+
   onRetry: () => void;
   onClearError: () => void;
 }
 
-type EditorState = { kind: "new" } | { kind: "edit"; id: string } | null;
+type EditorState =
+  | { kind: "new" }
+  | { kind: "edit"; id: string }
+  | { kind: "subtask"; parentId: string }
+  | null;
 
 function formatDate(date: string): string {
   return new Intl.DateTimeFormat("en-GB", {
@@ -44,14 +57,20 @@ export function DailyPlanner({
   busy,
   error,
   onCreate,
+  onCreateSubtask,
   onUpdate,
   onDelete,
+  onMove,
   onRetry,
   onClearError,
 }: DailyPlannerProps) {
   const [editor, setEditor] = useState<EditorState>(null);
 
+  const [dragging, setDragging] = useState(false);
+
   const totalMinutes = getPlanDuration(tasks ?? []);
+
+  const disabled = tasks === null || busy || editor !== null;
 
   function closeEditor() {
     setEditor(null);
@@ -61,6 +80,80 @@ export function DailyPlanner({
   function openNewEditor() {
     onClearError();
     setEditor({ kind: "new" });
+  }
+
+  function openEditEditor(task: Task) {
+    onClearError();
+
+    setEditor({
+      kind: "edit",
+      id: task.id,
+    });
+  }
+
+  function openSubtaskEditor(task: Task) {
+    onClearError();
+
+    setEditor({
+      kind: "subtask",
+      parentId: task.id,
+    });
+  }
+
+  function renderEditor(
+    task: Task,
+    slot: "edit" | "subtask",
+    parent?: ParentTask,
+  ) {
+    if (slot === "edit" && editor?.kind === "edit" && editor.id === task.id) {
+      return (
+        <TaskEditor
+          key={`edit-${task.id}`}
+          task={task}
+          busy={busy}
+          error={error}
+          deleteHint={
+            parent?.children.length === 1
+              ? "Deleting the last subtask converts its parent into a standalone task."
+              : undefined
+          }
+          onCancel={closeEditor}
+          onSave={async (draft) => {
+            if (await onUpdate(task.id, draft)) {
+              closeEditor();
+            }
+          }}
+          onDelete={async () => {
+            if (await onDelete(task.id)) {
+              closeEditor();
+            }
+          }}
+        />
+      );
+    }
+
+    if (
+      slot === "subtask" &&
+      editor?.kind === "subtask" &&
+      editor.parentId === task.id
+    ) {
+      return (
+        <TaskEditor
+          key={`subtask-${task.id}`}
+          parent={task}
+          busy={busy}
+          error={error}
+          onCancel={closeEditor}
+          onSave={async (draft) => {
+            if (await onCreateSubtask(task.id, draft)) {
+              closeEditor();
+            }
+          }}
+        />
+      );
+    }
+
+    return null;
   }
 
   return (
@@ -108,7 +201,7 @@ export function DailyPlanner({
             variant="ghost"
             size="sm"
             className={styles.addAction}
-            disabled={tasks === null || busy || editor !== null}
+            disabled={disabled || dragging}
             onClick={openNewEditor}
           >
             + Add
@@ -117,7 +210,22 @@ export function DailyPlanner({
 
         <Divider />
 
-        <div className={styles.scrollArea}>
+        <motion.div
+          layoutScroll
+          className={styles.scrollArea}
+          data-task-scroll=""
+        >
+          {tasks !== null && error && editor === null && (
+            <Text
+              variant="caption"
+              tone="warning"
+              role="alert"
+              className={styles.plannerError}
+            >
+              {error}
+            </Text>
+          )}
+
           {tasks === null ? (
             <div className={styles.emptyState}>
               {error ? (
@@ -164,47 +272,22 @@ export function DailyPlanner({
                 </div>
               )}
 
-              <ul className={styles.taskList}>
-                {tasks.map((task) => (
-                  <TaskRow
-                    key={task.id}
-                    task={task}
-                    disabled={busy || editor !== null}
-                    onEdit={(selected) => {
-                      onClearError();
+              <SortableTaskList
+                tasks={tasks}
+                disabled={disabled}
+                onEdit={openEditEditor}
+                onAddSubtask={openSubtaskEditor}
+                onDraggingChange={setDragging}
+                renderEditor={renderEditor}
+                onMove={(id, destination) => {
+                  onClearError();
 
-                      setEditor({
-                        kind: "edit",
-                        id: selected.id,
-                      });
-                    }}
-                    editor={
-                      editor?.kind === "edit" && editor.id === task.id ? (
-                        <TaskEditor
-                          key={task.id}
-                          task={task}
-                          busy={busy}
-                          error={error}
-                          onCancel={closeEditor}
-                          onSave={async (draft) => {
-                            if (await onUpdate(task.id, draft)) {
-                              closeEditor();
-                            }
-                          }}
-                          onDelete={async () => {
-                            if (await onDelete(task.id)) {
-                              closeEditor();
-                            }
-                          }}
-                        />
-                      ) : undefined
-                    }
-                  />
-                ))}
-              </ul>
+                  return onMove(id, destination);
+                }}
+              />
             </>
           )}
-        </div>
+        </motion.div>
 
         <Divider />
       </section>

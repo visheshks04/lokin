@@ -20,13 +20,12 @@ export interface DailyPlan {
   tasks: Task[];
 }
 
-export interface StoredTask {
-  id: string;
-  title: string;
-  durationMinutes: number;
-}
-
 export interface TaskDraft {
   title: string;
-  durationMinutes: number;
+  durationMinutes?: number;
+}
+
+export interface MoveDestination {
+  parentId: string | null;
+  beforeId: string | null;
 }

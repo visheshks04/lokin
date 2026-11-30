@@ -289,3 +289,115 @@
   opacity: 0.4;
   cursor: not-allowed;
 }
+
+/* Hierarchy actions */
+
+.subtaskAction.subtaskAction {
+  margin-block: 2px 6px;
+  padding-block: 3px;
+}
+
+.subtaskAction.subtaskAction:hover:not(:disabled) {
+  color: var(--color-accent);
+}
+
+/* Animated drag interaction */
+
+.dragHandleButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 16px;
+  height: 24px;
+
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+
+  background: transparent;
+
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.dragHandleButton:hover:not(:disabled) {
+  background: var(--color-surface);
+}
+
+.dragHandleButton:active:not(:disabled) {
+  cursor: grabbing;
+}
+
+.dragHandleButton:focus-visible {
+  outline: 1px solid var(--color-accent);
+  outline-offset: -1px;
+}
+
+.dragHandleButton:disabled {
+  cursor: default;
+}
+
+.dragHandle {
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Floating drag layer */
+
+.dragOverlay {
+  position: fixed;
+  inset: 0;
+
+  z-index: 1000;
+
+  pointer-events: none;
+
+  clip-path: inset(0 round var(--radius-popover, 18px));
+}
+
+.dragGhost {
+  position: absolute;
+  top: 0;
+  left: 0;
+
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+
+  border-radius: var(--radius-md);
+
+  box-shadow:
+    0 8px 24px rgb(0 0 0 / 28%),
+    0 0 0 1px var(--color-border);
+
+  pointer-events: none;
+  user-select: none;
+
+  will-change: transform;
+}
+
+.dragGhost .dragHandleButton {
+  cursor: grabbing;
+}
+
+.plannerError.plannerError {
+  display: block;
+  padding-block: var(--space-2);
+
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dragGhost {
+    will-change: auto;
+  }
+}

@@ -12,8 +12,11 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             planner::commands::list_tasks,
             planner::commands::create_task,
+            planner::commands::create_subtask,
             planner::commands::update_task,
             planner::commands::delete_task,
+            planner::commands::get_total_duration,
+            planner::commands::move_task,
         ])
         .setup(|app| {
             #[cfg(target_os = "macos")]

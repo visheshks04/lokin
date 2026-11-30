@@ -16,7 +16,6 @@ fn lock_store(state: &PlannerState) -> Result<MutexGuard<'_, TaskStore>, String>
 #[tauri::command]
 pub fn list_tasks(state: State<'_, PlannerState>) -> Result<Vec<Task>, String> {
     let store = lock_store(state.inner())?;
-
     Ok(store.snapshot())
 }
 
@@ -25,6 +24,19 @@ pub fn create_task(state: State<'_, PlannerState>, draft: TaskDraft) -> Result<V
     let mut store = lock_store(state.inner())?;
 
     store.create(draft)?;
+
+    Ok(store.snapshot())
+}
+
+#[tauri::command]
+pub fn create_subtask(
+    state: State<'_, PlannerState>,
+    parent_id: String,
+    draft: TaskDraft,
+) -> Result<Vec<Task>, String> {
+    let mut store = lock_store(state.inner())?;
+
+    store.create_subtask(&parent_id, draft)?;
 
     Ok(store.snapshot())
 }
@@ -47,6 +59,26 @@ pub fn delete_task(state: State<'_, PlannerState>, id: String) -> Result<Vec<Tas
     let mut store = lock_store(state.inner())?;
 
     store.delete(&id)?;
+
+    Ok(store.snapshot())
+}
+
+#[tauri::command]
+pub fn get_total_duration(state: State<'_, PlannerState>) -> Result<u64, String> {
+    let store = lock_store(state.inner())?;
+
+    Ok(store.total_duration())
+}
+
+#[tauri::command]
+pub fn move_task(
+    state: State<'_, PlannerState>,
+    id: String,
+    destination: super::model::MoveDestination,
+) -> Result<Vec<Task>, String> {
+    let mut store = lock_store(state.inner())?;
+
+    store.move_task(&id, destination)?;
 
     Ok(store.snapshot())
 }

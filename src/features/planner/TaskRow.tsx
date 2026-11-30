@@ -1,8 +1,8 @@
-import type { ReactNode } from "react";
+import type { KeyboardEvent, PointerEvent } from "react";
 
-import { Button, Text } from "../../components/ui";
+import { Text } from "../../components/ui";
 
-import type { LeafTask, Task } from "./types";
+import type { Task } from "./types";
 
 import { formatDuration, getTaskDuration } from "./duration";
 
@@ -13,22 +13,25 @@ import styles from "./DailyPlanner.module.css";
 interface TaskRowProps {
   task: Task;
   depth?: number;
-  showSubtaskAction?: boolean;
-  onEdit?: (task: LeafTask) => void;
   disabled?: boolean;
-  editor?: ReactNode;
+  ghost?: boolean;
+
+  onEdit?: (task: Task) => void;
+
+  onPointerDown?: (event: PointerEvent<HTMLButtonElement>) => void;
+
+  onMoveKey?: (event: KeyboardEvent<HTMLButtonElement>) => void;
 }
 
 export function TaskRow({
   task,
   depth = 0,
-  showSubtaskAction = false,
-  onEdit,
   disabled = false,
-  editor,
+  ghost = false,
+  onEdit,
+  onPointerDown,
+  onMoveKey,
 }: TaskRowProps) {
-  const isParent = task.kind === "parent";
-
   const content = (
     <>
       <Text variant="task" className={styles.taskName} truncate>
@@ -38,7 +41,7 @@ export function TaskRow({
       <Text
         variant="caption"
         weight="medium"
-        tone={isParent ? "subtle" : "default"}
+        tone={task.kind === "parent" ? "subtle" : "default"}
         className={styles.duration}
       >
         {formatDuration(getTaskDuration(task))}
@@ -47,68 +50,58 @@ export function TaskRow({
   );
 
   return (
-    <li className={styles.taskGroup}>
-      <div
-        className={styles.taskRow}
-        style={{
-          paddingLeft: `${2 + depth * 17}px`,
-        }}
-      >
-        <img
-          className={styles.dragHandle}
-          src={dragHandle}
-          alt=""
-          aria-hidden="true"
-        />
-
-        <Text variant="task" tone="subtle" aria-label="Pending">
-          ○
-        </Text>
-
-        {task.kind === "leaf" && onEdit ? (
-          <button
-            type="button"
-            className={styles.taskEdit}
-            aria-label={`Edit task: ${task.title}`}
-            title={`Edit ${task.title}`}
-            disabled={disabled}
-            onClick={() => onEdit(task)}
-          >
-            {content}
-          </button>
-        ) : (
-          <div className={styles.taskContent}>{content}</div>
-        )}
-      </div>
-
-      {editor}
-
-      {task.kind === "parent" && (
-        <>
-          <ul className={styles.taskList}>
-            {task.children.map((child) => (
-              <TaskRow
-                key={child.id}
-                task={child}
-                depth={depth + 1}
-                onEdit={onEdit}
-                disabled={disabled}
-              />
-            ))}
-          </ul>
-
-          {showSubtaskAction && (
-            <Button
-              variant="ghost"
-              size="sm"
-              className={styles.subtaskAction}
-              disabled
-            >
-              + Add subtask
-            </Button>
-          )}
-        </>
+    <div
+      className={styles.taskRow}
+      style={{
+        paddingLeft: 2 + depth * 17,
+      }}
+    >
+      {ghost ? (
+        <span className={styles.dragHandleButton}>
+          <img
+            className={styles.dragHandle}
+            src={dragHandle}
+            alt=""
+            draggable={false}
+          />
+        </span>
+      ) : (
+        <button
+          type="button"
+          className={styles.dragHandleButton}
+          aria-label={`Move task: ${task.title}`}
+          title="Drag to move, or use Alt + arrow keys"
+          disabled={disabled}
+          onPointerDown={onPointerDown}
+          onKeyDown={onMoveKey}
+        >
+          <img
+            className={styles.dragHandle}
+            src={dragHandle}
+            alt=""
+            aria-hidden="true"
+            draggable={false}
+          />
+        </button>
       )}
-    </li>
+
+      <Text variant="task" tone="subtle" aria-label="Pending">
+        ○
+      </Text>
+
+      {ghost ? (
+        <div className={styles.taskContent}>{content}</div>
+      ) : (
+        <button
+          type="button"
+          className={styles.taskEdit}
+          aria-label={`Edit task: ${task.title}`}
+          disabled={disabled}
+          onClick={() => onEdit?.(task)}
+        >
+          {content}
+        </button>
+      )}
+    </div>
   );
 }
