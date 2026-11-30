@@ -19,3 +19,14 @@ export interface DailyPlan {
   date: string;
   tasks: Task[];
 }
+
+export interface StoredTask {
+  id: string;
+  title: string;
+  durationMinutes: number;
+}
+
+export interface TaskDraft {
+  title: string;
+  durationMinutes: number;
+}

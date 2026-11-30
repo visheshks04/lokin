@@ -1,11 +1,20 @@
+mod planner;
 mod popover;
 mod tray;
 
+use planner::PlannerState;
 use tauri::WindowEvent;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .manage(PlannerState::default())
+        .invoke_handler(tauri::generate_handler![
+            planner::commands::list_tasks,
+            planner::commands::create_task,
+            planner::commands::update_task,
+            planner::commands::delete_task,
+        ])
         .setup(|app| {
             #[cfg(target_os = "macos")]
             app.set_activation_policy(tauri::ActivationPolicy::Accessory);

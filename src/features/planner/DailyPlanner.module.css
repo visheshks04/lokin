@@ -1,18 +1,21 @@
+/* Planner surface */
+
 .planner {
   display: flex;
   flex-direction: column;
   align-items: stretch;
 
+  width: 100%;
+  height: 100vh;
+  min-height: 0;
+
   gap: 18px;
   padding: 20px 18px;
-
-  width: 100%;
-  min-height: 100vh;
 
   background: var(--color-background);
   color: var(--color-text);
 
-  border-radius: var(--radius-popover);
+  border-radius: var(--radius-popover, 18px);
   overflow: hidden;
 }
 
@@ -21,8 +24,8 @@
 .header {
   display: flex;
   align-items: center;
+  flex-shrink: 0;
   gap: 7px;
-
   min-width: 0;
 }
 
@@ -37,6 +40,7 @@
 .intro {
   display: flex;
   flex-direction: column;
+  flex-shrink: 0;
   gap: 5px;
 }
 
@@ -50,19 +54,44 @@
 .plan {
   display: flex;
   flex-direction: column;
+  flex: 1;
+
   gap: 2px;
+  min-height: 0;
+  min-width: 0;
+
+  overflow: hidden;
 }
 
 .planHeader {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-shrink: 0;
   gap: 3px;
+}
+
+.plan > hr {
+  flex-shrink: 0;
 }
 
 .sectionLabel.sectionLabel {
   font-size: var(--font-size-xs);
   line-height: normal;
+}
+
+/* Scrollable task region */
+
+.scrollArea {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+
+  overflow-x: hidden;
+  overflow-y: auto;
+
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) transparent;
 }
 
 /* Task hierarchy */
@@ -84,6 +113,7 @@
   gap: 2px;
 
   min-width: 0;
+  list-style: none;
 }
 
 .taskRow {
@@ -92,13 +122,14 @@
   gap: 9px;
 
   padding-block: 8px;
-
   min-width: 0;
 }
 
 .dragHandle {
   display: block;
   flex-shrink: 0;
+  width: 12px;
+  height: 16px;
 }
 
 .taskName {
@@ -107,7 +138,12 @@
 }
 
 .taskRow .taskName {
+  font-size: var(--font-size-base);
   line-height: normal;
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .duration.duration {
@@ -118,6 +154,44 @@
 
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
+}
+
+/* Editable task content */
+
+.taskContent,
+.taskEdit {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+
+  flex: 1;
+  min-width: 0;
+}
+
+.taskEdit {
+  padding: 0;
+
+  border: none;
+  border-radius: var(--radius-sm);
+
+  background: transparent;
+  color: inherit;
+
+  text-align: left;
+  font: inherit;
+}
+
+.taskEdit:hover:not(:disabled) {
+  background: var(--color-surface);
+}
+
+.taskEdit:focus-visible {
+  outline: 1px solid var(--color-accent);
+  outline-offset: -1px;
+}
+
+.taskEdit:disabled {
+  cursor: default;
 }
 
 /* Plan actions */
@@ -145,10 +219,54 @@
   color: var(--color-text-muted);
 }
 
-/* Start button */
+/* Inline task editor */
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+
+  margin-block: var(--space-2);
+  padding: var(--space-4);
+
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+
+  background: var(--color-surface);
+}
+
+.editorActions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.spacer {
+  flex: 1;
+}
+
+/* Empty and loading states */
+
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+
+  min-height: 100px;
+  padding: var(--space-5);
+
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* Primary action */
 
 .startButton.startButton {
+  display: flex;
   justify-content: flex-start;
+  flex-shrink: 0;
 
   min-height: 0;
   width: 100%;
@@ -163,11 +281,11 @@
   line-height: normal;
 }
 
-/* Static fixture preview only */
+/* Disabled actions */
 
 .addAction.addAction:disabled,
 .subtaskAction.subtaskAction:disabled,
 .startButton.startButton:disabled {
-  opacity: 1;
-  cursor: default;
+  opacity: 0.4;
+  cursor: not-allowed;
 }
